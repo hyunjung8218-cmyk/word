@@ -1,0 +1,5 @@
+# 비밀 키 — 절대 커밋하지 않음
+.env
+# 서버가 저장하는 Unsplash 검색 캐시
+data/
+__pycache__/
