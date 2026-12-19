@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    { "source": "/api/photos/config", "destination": "/api/photos?action=config" },
+    { "source": "/api/photos/track", "destination": "/api/photos?action=track" }
+  ],
+  "headers": [
+    {
+      "source": "/audio/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, immutable" }]
+    }
+  ]
+}

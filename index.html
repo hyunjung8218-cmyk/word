@@ -548,7 +548,7 @@ function choosePhoto(word, p, link){
   if (photoChoice[word]?.id !== p.id){
     // Unsplash 지침: 사용자가 사진을 골라 쓰면 download_location 호출 (서버가 키로 대신 호출)
     fetch("api/photos/track", {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({word, id: p.id})}).catch(() => {});
+      body: JSON.stringify({word, id: p.id, dl: p.dl || ""})}).catch(() => {});
   }
   photoChoice[word] = {...p, unsplash: link};
   localStorage.setItem(PHOTO_KEY, JSON.stringify(photoChoice));
