@@ -498,17 +498,25 @@ function fillPhoto(slot, p, link){
     <figcaption class="credit">${credit(p, link)}</figcaption></figure>` +
     (inList ? `<button class="btn" data-pick="${esc(slot.dataset.w)}" style="padding:6px 12px;font-size:13px">🖼️ ${photoChoice[slot.dataset.w] ? "사진 바꾸기" : "사진 고르기"}</button>` : "");
 }
+function loadSlot(slot){
+  const w = slot.dataset.w;
+  getPhotos(w).then(res => {
+    if (!slot.isConnected || slot.dataset.w !== w) return;
+    if (res.error) slot.innerHTML = iconHTML(res.error);
+    else if (!res.photos?.length) slot.innerHTML = iconHTML("empty");
+    else fillPhoto(slot, res.photos[0], res.unsplash);
+  });
+}
+// 화면에 보이는 단어만 검색 → Unsplash 시간당 사용 한도를 한꺼번에 쓰지 않음
+const photoIO = new IntersectionObserver(entries => entries.forEach(en => {
+  if (en.isIntersecting){ photoIO.unobserve(en.target); loadSlot(en.target); }
+}), {rootMargin: "300px"});
 function hydratePhotos(root){
   root.querySelectorAll(".ph[data-w]").forEach(slot => {
     const w = slot.dataset.w, c = photoChoice[w];
     if (c) return fillPhoto(slot, c, c.unsplash);   // 고른 사진은 다시 검색하지 않음
     slot.innerHTML = iconHTML("loading");
-    getPhotos(w).then(res => {
-      if (!slot.isConnected || slot.dataset.w !== w) return;
-      if (res.error) slot.innerHTML = iconHTML(res.error);
-      else if (!res.photos?.length) slot.innerHTML = iconHTML("empty");
-      else fillPhoto(slot, res.photos[0], res.unsplash);
-    });
+    photoIO.observe(slot);
   });
 }
 // 사진 주소가 깨지면 아이콘으로

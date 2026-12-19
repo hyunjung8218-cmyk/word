@@ -25,12 +25,62 @@ ENV_FILE = ROOT / ".env"
 CACHE_FILE = ROOT / "data" / "unsplash_cache.json"
 API = "https://api.unsplash.com"
 
-# 먼저 5단어만 연결합니다.  단어 → Unsplash 검색어
+# 50단어 모두 연결.  단어 → Unsplash 검색어 (사진으로 잘 표현되는 말로 바꿔 둠)
 PHOTO_WORDS = {
+    # 회의
     "agenda": "meeting agenda",
-    "deadline": "deadline calendar",
+    "consensus": "team agreement handshake",
+    "brainstorm": "brainstorming sticky notes",
+    "collaborate": "team collaboration office",
+    "stakeholder": "business stakeholders meeting",
+    "minutes": "taking meeting notes",
+    "wrap up": "end of business meeting",
+    "tentative": "pencil calendar planning",
+    "postpone": "calendar delay",
+    "reschedule": "calendar schedule change",
+    # 이메일
+    "attachment": "email attachment paperclip",
+    "follow up": "writing follow up email",
+    "regarding": "business letter writing",
+    "clarify": "explaining question office",
+    "confidential": "confidential document",
+    "acknowledge": "email inbox laptop",
+    "inquiry": "customer service inquiry",
+    "cc": "sending email laptop",
+    "at your earliest convenience": "urgent email reply",
+    "approve": "approved stamp",
+    # 재무
     "budget": "budget planning",
+    "revenue": "revenue growth chart",
+    "profit": "profit money growth",
+    "expense": "expense receipts",
+    "invoice": "invoice paper",
+    "reimburse": "receipt reimbursement",
+    "quarterly": "quarterly report charts",
+    "forecast": "business forecast chart",
+    "allocate": "resource allocation planning",
+    "negotiate": "business negotiation",
     "contract": "contract signing",
+    "procurement": "warehouse purchasing",
+    # 프로젝트
+    "deadline": "deadline calendar",
+    "milestone": "project milestone celebration",
+    "deliverable": "project deliverables documents",
+    "implement": "implementing new system",
+    "feasible": "feasibility study planning",
+    "prioritize": "priority to do list",
+    "streamline": "streamlined workflow",
+    "leverage": "data analytics dashboard",
+    "outsource": "remote team outsourcing",
+    "benchmark": "benchmark performance measuring",
+    "objective": "target goal dartboard",
+    "compliance": "compliance checklist",
+    # 인사
+    "delegate": "manager delegating tasks",
+    "promotion": "career promotion",
+    "performance review": "performance review meeting",
+    "onboarding": "new employee onboarding",
+    "resign": "resignation letter",
     "headquarters": "corporate headquarters building",
 }
 PER_PAGE = 6
