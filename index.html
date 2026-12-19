@@ -44,6 +44,13 @@
   .acts{display:flex;gap:6px;align-items:flex-start}
   .icon{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:15px}
   .icon.check.on{background:var(--ok);border-color:var(--ok);color:#fff}
+  .acc{width:auto;padding:0 8px;font-size:12px;font-weight:700;color:var(--muted)}
+  .acc:hover,.play:hover{border-color:var(--brand);color:var(--brand)}
+  .play{border:1px solid var(--line);background:#fff;border-radius:6px;font-size:11px;padding:1px 7px;margin-left:6px;cursor:pointer;color:var(--muted);vertical-align:1px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .progress span{white-space:nowrap}
+  .seg button{white-space:nowrap;border:0;background:#fff;font:inherit;font-size:13px;padding:5px 10px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:var(--brand);color:#fff;font-weight:600}
   .empty{text-align:center;color:var(--muted);padding:40px}
 
   .fc-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--muted);font-size:14px;flex-wrap:wrap;gap:8px}
@@ -87,7 +94,10 @@
   <div class="wrap">
     <div class="top">
       <h1>💼 비즈니스 영단어 50 <small>직장인 필수 어휘</small></h1>
-      <div class="progress"><span id="pText">0 / 50 암기</span><div class="bar"><i id="pBar"></i></div></div>
+      <div class="progress">
+        <span>발음</span>
+        <div class="seg" id="accSeg"><button data-acc="us">🇺🇸 미국</button><button data-acc="gb">🇬🇧 영국</button></div>
+        <span id="pText">0 / 50 암기</span><div class="bar"><i id="pBar"></i></div></div>
     </div>
     <nav>
       <button data-tab="list" class="on">단어장</button>
@@ -127,6 +137,11 @@
         <div class="face a" id="faceA"></div>
         <div class="face b" id="faceB"></div>
       </div>
+    </div>
+    <div class="row" id="fcSay">
+      <button class="btn" data-acc="us">🔊 미국 발음</button>
+      <button class="btn" data-acc="gb">🔊 영국 발음</button>
+      <button class="btn" data-ex="1">▶ 예문 듣기</button>
     </div>
     <div class="row">
       <button class="btn" id="fcPrev">← 이전</button>
@@ -213,13 +228,32 @@ const $ = s => document.querySelector(s);
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-function speak(text){
+/* 발음: audio/us, audio/gb 의 MP3 (tools/gen_audio.py 로 생성). 파일이 없으면 브라우저 음성으로 대체 */
+const ACC_KEY = "bizword50-accent";
+let accent = localStorage.getItem(ACC_KEY) || "us";
+const slug = w => w.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const player = new Audio();
+function fallbackTTS(text, acc){
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = "en-US"; u.rate = 0.9;
+  u.lang = acc === "gb" ? "en-GB" : "en-US"; u.rate = 0.9;
   speechSynthesis.speak(u);
 }
+function speak(word, {acc = accent, ex = false} = {}){
+  const x = WORDS.find(o => o.w === word);
+  const text = ex && x ? x.e : word;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  player.pause();
+  player.src = `audio/${acc}/${slug(word)}${ex ? "_ex" : ""}.mp3`;
+  player.play().catch(err => { if (err.name !== "AbortError") fallbackTTS(text, acc); });
+}
+function setAccent(a){
+  accent = a; localStorage.setItem(ACC_KEY, a);
+  document.querySelectorAll("#accSeg button").forEach(b => b.classList.toggle("on", b.dataset.acc === a));
+}
+$("#accSeg").onclick = e => { const a = e.target.dataset.acc; if (a){ setAccent(a); speak(deck[idx]?.w || "business"); } };
+setAccent(accent);
 
 function updateProgress(){
   $("#pText").textContent = `${learned.size} / ${WORDS.length} 암기`;
@@ -260,15 +294,16 @@ function renderList(){
       <div><span class="w">${esc(x.w)}</span><span class="pos">${x.p}</span><span class="tag">${x.c}</span>
         <div class="m">${esc(x.m)}</div></div>
       <div class="acts">
-        <button class="icon" title="발음 듣기" data-say="${esc(x.w)}">🔊</button>
+        <button class="icon acc" title="미국 발음" data-say="${esc(x.w)}" data-acc="us">🔊 US</button>
+        <button class="icon acc" title="영국 발음" data-say="${esc(x.w)}" data-acc="gb">🔊 UK</button>
         <button class="icon check${learned.has(x.w) ? " on" : ""}" title="암기 표시" data-toggle="${esc(x.w)}">✓</button>
       </div>
-      <div class="ex"><b>${esc(x.e)}</b><br>${esc(x.k)}</div>
+      <div class="ex"><b>${esc(x.e)}</b><button class="play" title="예문 듣기 (선택한 발음)" data-say="${esc(x.w)}" data-ex="1">▶ 예문</button><br>${esc(x.k)}</div>
     </div>`).join("") : `<div class="empty">조건에 맞는 단어가 없습니다.</div>`;
 }
 $("#words").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.say) speak(b.dataset.say);
+  if (b.dataset.say) speak(b.dataset.say, {acc: b.dataset.acc, ex: !!b.dataset.ex});
   if (b.dataset.toggle) { const w = b.dataset.toggle; learned.has(w) ? learned.delete(w) : learned.add(w); save(); renderList(); }
 };
 
@@ -305,6 +340,10 @@ function mark(ok){
   else move(1);
 }
 $("#scene").onclick = flip;
+$("#fcSay").onclick = e => {
+  const b = e.target.closest("button"); if (!b || !deck.length) return;
+  speak(deck[idx].w, {acc: b.dataset.acc || accent, ex: !!b.dataset.ex});
+};
 $("#fcPrev").onclick = () => move(-1);
 $("#fcNext").onclick = () => move(1);
 $("#fcYes").onclick = () => mark(true);
